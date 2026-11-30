@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:5000/api";
+const API_BASE_URL = "https://namulonge-healthcentre-mis.onrender.com/api";
 
 // Get stored authentication token
 function getToken() {
