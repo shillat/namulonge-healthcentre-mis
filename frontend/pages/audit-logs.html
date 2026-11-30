@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security &amp; Activity Log | Namulonge HC III</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        aside.sidebar {
+            width: 16.666667%;
+            min-height: 100vh;
+            padding: 25px 15px;
+        }
+
+        aside.sidebar h5 {
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        aside.sidebar a {
+            display: block;
+            color: #dce6f2;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            text-decoration: none;
+        }
+
+        aside.sidebar a:hover,
+        aside.sidebar a.active {
+            background: #24558a;
+            color: white;
+        }
+
+        main.main-content {
+            width: 83.333333%;
+            margin-left: 16.666667%;
+            padding: 30px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .page-heading,
+        .section-heading {
+            color: #142d4e;
+            font-weight: bold;
+        }
+
+        .section-heading {
+            font-size: 1.15rem;
+        }
+
+        .summary-value {
+            color: #142d4e;
+            font-size: 1.7rem;
+            font-weight: 700;
+        }
+
+        .summary-label {
+            color: #506274;
+            font-size: 0.9rem;
+        }
+
+        .audit-table th {
+            white-space: nowrap;
+            background: #eef2f7;
+        }
+
+        #auditMessage:empty {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            aside.sidebar {
+                width: 100%;
+                min-height: auto;
+                position: static;
+            }
+
+            main.main-content {
+                width: 100%;
+                margin-left: 0;
+                padding: 15px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .sidebar,
+            .audit-filters,
+            .report-actions,
+            #auditMessage {
+                display: none !important;
+            }
+
+            main.main-content {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            .content-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <aside class="col-md-2 sidebar">
+                <h5>Namulonge HC III</h5>
+                <a href="../dashboard.html">Dashboard</a>
+                <a href="staff.html">Staff Management</a>
+                <a href="user-accounts.html">User Accounts</a>
+                <a href="reports.html">Operational Reports</a>
+                <a href="performance-reports.html">Performance Reports</a>
+                <a href="audit-logs.html" class="active">Security &amp; Activity Log</a>
+                <a href="../index.html" class="mt-4">Logout</a>
+            </aside>
+
+            <main class="col-md-10 main-content">
+                <header class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                    <div>
+                        <h1 class="page-heading h2">Security &amp; Activity Log</h1>
+                        <p class="text-muted mb-0">
+                            Review system access and recorded user actions. Login and activity times are system records,
+                            not verified staff attendance.
+                        </p>
+                        <p class="small text-muted mb-0">
+                            Audit capture starts when this feature is enabled; earlier events are not reconstructed.
+                        </p>
+                    </div>
+                    <div class="report-actions d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary" id="printAuditButton">
+                            Print Report
+                        </button>
+                        <button type="button" class="btn btn-primary" id="exportAuditButton">
+                            Export PDF
+                        </button>
+                    </div>
+                </header>
+
+                <div id="auditMessage" class="alert" role="status" aria-live="polite"></div>
+
+                <section class="content-card audit-filters" aria-labelledby="auditFiltersHeading">
+                    <h2 class="h5 mb-3" id="auditFiltersHeading">Search and Filters</h2>
+                    <form id="auditFilterForm" class="row g-3 align-items-end">
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="auditStartDate">Start date</label>
+                            <input class="form-control" type="date" id="auditStartDate" required>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="auditEndDate">End date</label>
+                            <input class="form-control" type="date" id="auditEndDate" required>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="auditStaffFilter">Staff member</label>
+                            <select class="form-select" id="auditStaffFilter">
+                                <option value="">All staff</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="auditRoleFilter">User role</label>
+                            <select class="form-select" id="auditRoleFilter">
+                                <option value="">All roles</option>
+                                <option value="administrator">Administrator</option>
+                                <option value="receptionist">Receptionist</option>
+                                <option value="doctor">Doctor</option>
+                                <option value="laboratory">Laboratory</option>
+                                <option value="pharmacist">Pharmacist</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="auditTypeFilter">Activity type</label>
+                            <select class="form-select" id="auditTypeFilter">
+                                <option value="">All activity types</option>
+                                <option value="login">Login attempts</option>
+                                <option value="session">Logout records</option>
+                                <option value="activity">User activities</option>
+                                <option value="security">Security events</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="auditModuleFilter">Module</label>
+                            <select class="form-select" id="auditModuleFilter">
+                                <option value="">All modules</option>
+                                <option>Security</option>
+                                <option>Security &amp; Activity Log</option>
+                                <option>Patients</option>
+                                <option>Consultations</option>
+                                <option>Laboratory Requests</option>
+                                <option>Laboratory Results</option>
+                                <option>Medicines</option>
+                                <option>Prescriptions</option>
+                                <option>Prescription Details</option>
+                                <option>Dispensing</option>
+                                <option>Staff Management</option>
+                                <option>User Accounts</option>
+                                <option>Performance Reports</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="auditStatusFilter">Login / action status</label>
+                            <select class="form-select" id="auditStatusFilter">
+                                <option value="">All statuses</option>
+                                <option value="Successful">Successful</option>
+                                <option value="Failed">Failed</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="auditSearch">Search</label>
+                            <input class="form-control" type="search" id="auditSearch"
+                                placeholder="Staff, username, action, record...">
+                        </div>
+                        <div class="col-12 d-flex gap-2">
+                            <button class="btn btn-primary" id="generateAuditButton" type="submit">
+                                Search Logs
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" id="clearAuditFilters">
+                                Clear Filters
+                            </button>
+                        </div>
+                    </form>
+                    <p class="small text-muted mb-0 mt-3">
+                        Export PDF opens the print dialog; select “Save as PDF” to download a copy.
+                    </p>
+                </section>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-xl-3">
+                        <div class="content-card mb-0">
+                            <div class="summary-label">Successful logins</div>
+                            <div class="summary-value" id="successfulLoginCount">—</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="content-card mb-0">
+                            <div class="summary-label">Failed login attempts</div>
+                            <div class="summary-value" id="failedLoginCount">—</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="content-card mb-0">
+                            <div class="summary-label">Security events</div>
+                            <div class="summary-value" id="securityEventCount">—</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="content-card mb-0">
+                            <div class="summary-label">User activities</div>
+                            <div class="summary-value" id="userActivityCount">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="content-card">
+                    <h2 class="section-heading">Login and Logout Records</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle audit-table">
+                            <thead>
+                                <tr>
+                                    <th>Staff member</th><th>Username</th><th>Role</th>
+                                    <th>Login date and time</th><th>Logout date and time</th><th>Login status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loginRecordsBody">
+                                <tr><td colspan="6" class="text-center">Loading login records...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="content-card">
+                    <h2 class="section-heading">Staff Login Monitoring</h2>
+                    <p class="small text-muted">
+                        First login and last system activity are access records only; they do not establish physical arrival or departure.
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle audit-table">
+                            <thead>
+                                <tr>
+                                    <th>Staff member</th><th>Role</th><th>Date</th>
+                                    <th>First successful login</th><th>Last system activity</th>
+                                    <th>Logout time</th><th>Failed login attempts</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staffPatternsBody">
+                                <tr><td colspan="7" class="text-center">Loading staff access patterns...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="content-card">
+                    <h2 class="section-heading">Repeated Failed Login Attempts</h2>
+                    <p class="small text-muted">Accounts with two or more failed attempts in the selected range.</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle audit-table">
+                            <thead><tr><th>Username</th><th>Failed attempts</th><th>First attempt</th><th>Last attempt</th></tr></thead>
+                            <tbody id="repeatedFailuresBody">
+                                <tr><td colspan="4" class="text-center">Loading security events...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="content-card">
+                    <h2 class="section-heading">User Activities and Security Events</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle audit-table">
+                            <thead>
+                                <tr>
+                                    <th>Date and time</th><th>Staff member</th><th>Username</th><th>Role</th>
+                                    <th>Action</th><th>Module</th><th>Record</th><th>Outcome</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activityRecordsBody">
+                                <tr><td colspan="8" class="text-center">Loading activity records...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="small text-muted mb-0">At most 1,000 matching events are displayed.</p>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="../js/api.js?v=audit-logs-1"></script>
+    <script src="../js/report-print.js?v=official-report-branding-2"></script>
+    <script src="../js/audit-logs.js?v=official-report-branding-1"></script>
+</body>
+
+</html>

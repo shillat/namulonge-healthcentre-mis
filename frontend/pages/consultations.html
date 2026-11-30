@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultation Management | Namulonge HC III</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: #142d4e;
+            padding: 25px 15px;
+        }
+
+        .sidebar h5 {
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dce6f2;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #24558a;
+            color: white;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .page-heading {
+            color: #142d4e;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #24558a;
+            border-color: #24558a;
+        }
+
+        .table th {
+            background: #eef2f7;
+        }
+
+        .patient-suggestions {
+            max-height: 240px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        #consultationDetailsDialog {
+            width: min(720px, calc(100% - 2rem));
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 0;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+        }
+
+        #consultationDetailsDialog::backdrop {
+            background: rgba(15, 30, 50, 0.55);
+        }
+
+        .visit-summary {
+            color: #172b3b;
+            font-size: 0.95rem;
+        }
+
+        .visit-summary .facility-header {
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #8995a1;
+            text-align: center;
+        }
+
+        .visit-summary .facility-header h1 {
+            margin: 0;
+            color: #172b3b;
+            font-size: 1.35rem;
+        }
+
+        .visit-summary .facility-header p {
+            margin: 4px 0 0;
+            color: #34495e;
+        }
+
+        .visit-summary .form-title {
+            margin: 0 0 18px;
+            padding: 0 0 8px;
+            border-bottom: 1px solid #c5cbd1;
+            color: #172b3b;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .visit-summary section {
+            margin-top: 18px;
+        }
+
+        .visit-summary h2 {
+            margin: 0 0 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #d5dee8;
+            color: #142d4e;
+            font-size: 1rem;
+        }
+
+        .visit-summary .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px 18px;
+        }
+
+        .visit-summary .summary-grid div {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .visit-summary p {
+            margin: 8px 0;
+            line-height: 1.45;
+            white-space: pre-wrap;
+        }
+
+        .visit-summary table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .visit-summary th,
+        .visit-summary td {
+            padding: 7px;
+            border: 1px solid #ccd5de;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .visit-summary th {
+            background: #eef2f7;
+        }
+
+        .visit-summary .summary-footer {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            align-items: end;
+            margin-top: 30px;
+        }
+
+        .visit-summary .professional-signature,
+        .visit-summary .professional-date {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .visit-summary .signature-line {
+            min-height: 64px;
+            padding-top: 42px;
+            border-bottom: 1px solid #283746;
+            text-align: center;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container-fluid">
+        <div class="row">
+
+            <aside class="col-md-2 sidebar">
+                <h5>Namulonge HC III</h5>
+
+                <a href="../dashboard.html">Dashboard</a>
+                <a href="patients.html" data-roles="administrator,receptionist,doctor,laboratory,pharmacist">Patient
+                    Management</a>
+                <a href="staff.html" data-roles="administrator">Staff Management</a>
+                <a href="consultations.html" class="active" data-roles="administrator,doctor">Consultations</a>
+                <a href="lab-requests.html" data-roles="administrator,doctor,laboratory">Laboratory</a>
+                <a href="medicines.html" data-roles="administrator,doctor,pharmacist">Medicines</a>
+                <a href="dispensing.html" data-roles="administrator,pharmacist">Dispensing</a>
+                <a href="user-accounts.html" data-roles="administrator">User Accounts</a>
+                <a href="../index.html" class="mt-4">Logout</a>
+            </aside>
+
+            <main class="col-md-10 main-content">
+
+                <div class="mb-4">
+                    <h2 class="page-heading">Consultation Management</h2>
+                    <p class="text-muted">Record and manage patient consultations.</p>
+                </div>
+
+                <!-- Consultation Form -->
+                <div class="content-card mb-4">
+
+                    <h5 id="formHeading" class="mb-3">Record New Consultation</h5>
+
+                    <form id="consultationForm">
+
+                        <input type="hidden" id="consultationId">
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Patient</label>
+                                <div class="position-relative">
+                                    <input type="search" id="patientSearch" class="form-control"
+                                        placeholder="Search by patient ID or name" autocomplete="off"
+                                        aria-controls="patientSuggestions" aria-expanded="false" required>
+                                    <input type="hidden" id="patientId">
+                                    <div id="patientSuggestions"
+                                        class="list-group position-absolute w-100 patient-suggestions" role="listbox"
+                                        hidden></div>
+                                </div>
+                                <div id="selectedPatientDetails" class="small border rounded p-2 mt-2"
+                                    aria-live="polite" hidden></div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Attending Doctor</label>
+                                <select id="staffId" class="form-select" required>
+                                    <option value="">Select doctor</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="patientVisitId">Patient Visit / Check-In</label>
+                                <select id="patientVisitId" class="form-select">
+                                    <option value="">Select a recorded visit</option>
+                                </select>
+                                <small id="visitWeightDisplay" class="text-muted" aria-live="polite">
+                                    Select a patient to load visit measurements.
+                                </small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="consultationDate">Consultation Date and Time</label>
+                                <input type="datetime-local" id="consultationDate" class="form-control" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Chief Complaint / Reason for Visit</label>
+                                <textarea id="reasonForVisit" class="form-control" required></textarea>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Referral Information</label>
+                                <textarea id="referralInformation" class="form-control"></textarea>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Diagnosis</label>
+                                <textarea id="diagnosis" class="form-control" required></textarea>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Clinical Findings / Symptoms</label>
+                                <textarea id="symptoms" class="form-control" required></textarea>
+                            </div>
+
+
+
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Treatment</label>
+                                <textarea id="treatment" class="form-control" required></textarea>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label" for="followUp">Follow-up Instructions</label>
+                                <textarea id="followUp" class="form-control" rows="2"
+                                    placeholder="Optional follow-up advice or review date"></textarea>
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="saveButton">
+                            Save Consultation
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="cancelButton" hidden>
+                            Cancel
+                        </button>
+
+                    </form>
+
+                    <div id="formMessage" class="mt-3" aria-live="polite"></div>
+                </div>
+
+                <div class="content-card">
+                    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+                        <h5>Consultation Records</h5>
+                        <input type="search" id="searchInput" class="form-control"
+                            placeholder="Search by patient name, patient ID or consultation ID"
+                            aria-label="Search consultation records" style="max-width: 420px;">
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Consultation ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Patient ID</th>
+                                    <th>Attending Doctor</th>
+                                    <th>Diagnosis</th>
+                                    <th>Consultation Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="consultationTableBody">
+                                <tr>
+                                    <td colspan="7" class="text-center">Loading consultations...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <dialog id="consultationDetailsDialog">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="page-heading mb-0" id="detailsDialogHeading">Consultation Details</h5>
+                        <div class="d-flex gap-2">
+                            <button type="button" id="printVisitSummaryButton" class="btn btn-primary btn-sm" hidden>
+                                Print Patient Visit Summary
+                            </button>
+                            <button type="button" id="closeDetailsButton" class="btn btn-outline-secondary btn-sm">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                    <div id="consultationDetailsContent"></div>
+                </dialog>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="../js/api.js?v=official-report-branding-1"></script>
+    <script src="../js/report-print.js?v=official-report-branding-2"></script>
+    <script src="../js/consultations.js?v=official-report-branding-1"></script>
+</body>
+
+</html>

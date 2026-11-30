@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Reports | Namulonge HC III</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        aside.sidebar {
+            width: 16.666667%;
+            min-height: 100vh;
+            padding: 25px 15px;
+        }
+
+        aside.sidebar h5 {
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        aside.sidebar a {
+            display: block;
+            color: #dce6f2;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            text-decoration: none;
+        }
+
+        aside.sidebar a:hover,
+        aside.sidebar a.active {
+            background: #24558a;
+            color: white;
+        }
+
+        main.main-content {
+            width: 83.333333%;
+            margin-left: 16.666667%;
+            padding: 30px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .page-heading,
+        .report-section-heading {
+            color: #142d4e;
+            font-weight: bold;
+        }
+
+        .report-section-heading {
+            font-size: 1.25rem;
+            margin: 28px 0 14px;
+        }
+
+        .report-card {
+            min-height: 126px;
+        }
+
+        .report-card .report-value {
+            color: #142d4e;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .report-card .report-label {
+            color: #506274;
+            font-size: 0.9rem;
+        }
+
+        .chart-card h3 {
+            color: #263445;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+        }
+
+        .report-table th {
+            white-space: nowrap;
+            background: #eef2f7;
+        }
+
+        #reportMessage:empty {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            aside.sidebar {
+                width: 100%;
+                min-height: auto;
+                position: static;
+            }
+
+            main.main-content {
+                width: 100%;
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .chart-container {
+                height: 240px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .sidebar,
+            .report-filters,
+            .report-actions,
+            #reportMessage {
+                display: none !important;
+            }
+
+            main.main-content {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            .content-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+            }
+
+            .chart-container {
+                height: 230px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <aside class="col-md-2 sidebar">
+                <h5>Namulonge HC III</h5>
+                <a href="../dashboard.html">Dashboard</a>
+                <a href="staff.html">Staff Management</a>
+                <a href="user-accounts.html">User Accounts</a>
+                <a href="reports.html">Operational Reports</a>
+                <a href="performance-reports.html" class="active">Performance Reports</a>
+                <a href="../index.html" class="mt-4">Logout</a>
+            </aside>
+
+            <main class="col-md-10 main-content">
+                <header class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                    <div>
+                        <h1 class="page-heading h2">Performance Reports</h1>
+                        <p class="text-muted mb-0">
+                            Facility activity and workload summaries from recorded MIS data.
+                        </p>
+                    </div>
+                    <div class="report-actions d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary" id="printReportButton">
+                            Print Report
+                        </button>
+                        <button type="button" class="btn btn-primary" id="exportPdfButton">
+                            Export PDF
+                        </button>
+                    </div>
+                </header>
+
+                <div id="reportMessage" class="alert" role="status" aria-live="polite"></div>
+
+                <section class="content-card report-filters" aria-labelledby="reportFiltersHeading">
+                    <h2 class="h5 mb-3" id="reportFiltersHeading">Report Period</h2>
+                    <form id="reportFilterForm" class="row g-3 align-items-end">
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="reportPeriod">Reporting period</label>
+                            <select class="form-select" id="reportPeriod">
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly" selected>Monthly</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="reportStartDate">Start date</label>
+                            <input class="form-control" type="date" id="reportStartDate" required>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="reportEndDate">End date</label>
+                            <input class="form-control" type="date" id="reportEndDate" required>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <button class="btn btn-primary w-100" id="generateReportButton" type="submit">
+                                Generate Report
+                            </button>
+                        </div>
+                    </form>
+                    <p class="small text-muted mb-0 mt-3">
+                        Print or choose “Save as PDF” in the print dialog to export this report.
+                    </p>
+                </section>
+
+                <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center">
+                    <h2 class="report-section-heading">Overall Facility Performance</h2>
+                    <small class="text-muted" id="reportPeriodLabel"></small>
+                </div>
+                <div class="row g-3" id="summaryCards">
+                    <div class="col-6 col-xl-4">
+                        <div class="content-card report-card mb-0">
+                            <div class="report-label">Total Patient Visits</div>
+                            <div class="report-value" id="totalVisits">—</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-4">
+                        <div class="content-card report-card mb-0">
+                            <div class="report-label">Total Consultations</div>
+                            <div class="report-value" id="totalConsultations">—</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-4">
+                        <div class="content-card report-card mb-0">
+                            <div class="report-label">Total Laboratory Requests</div>
+                            <div class="report-value" id="totalLabRequests">—</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-4">
+                        <div class="content-card report-card mb-0">
+                            <div class="report-label">Laboratory Completion Rate</div>
+                            <div class="report-value" id="labCompletionRate">—</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-4">
+                        <div class="content-card report-card mb-0">
+                            <div class="report-label">Total Prescriptions</div>
+                            <div class="report-value" id="totalPrescriptions">—</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-4">
+                        <div class="content-card report-card mb-0">
+                            <div class="report-label">Prescriptions with Dispensing Records</div>
+                            <div class="report-value" id="prescriptionsWithDispensing">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="report-section-heading">Prescription Records</h2>
+                <section class="content-card">
+                    <p class="small text-muted">
+                        Prescriptions recorded within the selected report period. Dates and times are shown in local time.
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-sm report-table">
+                            <thead>
+                                <tr>
+                                    <th>Prescription ID</th>
+                                    <th>Prescription Date &amp; Time</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Medicines</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prescriptionTableBody">
+                                <tr><td colspan="5">Generate a report to view prescriptions.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <h2 class="report-section-heading">Patient Service Performance</h2>
+                <p class="small text-muted" id="visitCoverageNote"></p>
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-6">
+                        <div class="content-card py-3 mb-0">
+                            New patients: <strong id="newPatientsTotal">0</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="content-card py-3 mb-0">
+                            Returning visits: <strong id="returningVisitsTotal">0</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-lg-4">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Visit Distribution by Recorded Gender</h3>
+                            <div class="chart-container"><canvas id="genderChart"></canvas></div>
+                        </section>
+                    </div>
+                    <div class="col-lg-8">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Patient Attendance by Date</h3>
+                            <div class="chart-container"><canvas id="attendanceChart"></canvas></div>
+                        </section>
+                    </div>
+                    <div class="col-lg-6">
+                        <section class="content-card chart-card mb-0">
+                            <h3>New Patients and Returning Visits</h3>
+                            <div class="chart-container"><canvas id="newReturningChart"></canvas></div>
+                        </section>
+                    </div>
+                </div>
+
+                <h2 class="report-section-heading">Doctor Performance</h2>
+                <section class="content-card">
+                    <div class="row g-3 align-items-end mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="doctorFilter">Doctor performance</label>
+                            <select class="form-select" id="doctorFilter">
+                                <option value="">All doctors</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 small text-muted">
+                            Counts show recorded workload only; they are not measures of clinical quality.
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm report-table">
+                            <thead><tr><th>Doctor</th><th>Consultations</th><th>Laboratory Requests</th></tr></thead>
+                            <tbody id="doctorTableBody"><tr><td colspan="3">Generate a report to view activity.</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+                <div class="row g-3 mt-1">
+                    <div class="col-lg-6">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Consultations by Doctor</h3>
+                            <div class="chart-container"><canvas id="doctorConsultationsChart"></canvas></div>
+                        </section>
+                    </div>
+                    <div class="col-lg-6">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Share of Consultations by Doctor</h3>
+                            <div class="chart-container"><canvas id="doctorShareChart"></canvas></div>
+                        </section>
+                    </div>
+                    <div class="col-lg-6">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Laboratory Requests by Doctor</h3>
+                            <div class="chart-container"><canvas id="doctorLabsChart"></canvas></div>
+                        </section>
+                    </div>
+                    <div class="col-lg-6">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Consultation Trend</h3>
+                            <div class="chart-container"><canvas id="doctorTrendChart"></canvas></div>
+                        </section>
+                    </div>
+                    <div class="col-lg-6">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Most Recorded Diagnoses (Doctor Filter)</h3>
+                            <div class="chart-container"><canvas id="doctorDiagnosisChart"></canvas></div>
+                        </section>
+                    </div>
+                </div>
+
+                <h2 class="report-section-heading">Consultation Performance</h2>
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Most Frequently Recorded Diagnoses</h3>
+                            <div class="chart-container"><canvas id="diagnosisChart"></canvas></div>
+                        </section>
+                    </div>
+                    <div class="col-lg-6">
+                        <section class="content-card mb-0">
+                            <h3 class="h6">Diagnosis Summary</h3>
+                            <div class="table-responsive">
+                                <table class="table table-sm report-table">
+                                    <thead><tr><th>Diagnosis</th><th>Consultations</th></tr></thead>
+                                    <tbody id="diagnosisTableBody"></tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <h2 class="report-section-heading">Laboratory Performance</h2>
+                <p class="small text-muted">
+                    <strong id="completedLabCount">0</strong> requests with recorded results;
+                    <strong id="pendingLabCount">0</strong> pending requests.
+                </p>
+                <div class="row g-3">
+                    <div class="col-lg-4">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Requests with Results vs Pending</h3>
+                            <div class="chart-container"><canvas id="labCompletionChart"></canvas></div>
+                        </section>
+                    </div>
+                    <div class="col-lg-8">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Requests by Investigation</h3>
+                            <div class="chart-container"><canvas id="labInvestigationChart"></canvas></div>
+                        </section>
+                    </div>
+                    <div class="col-12">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Laboratory Activity by Request Date</h3>
+                            <div class="chart-container"><canvas id="labTrendChart"></canvas></div>
+                        </section>
+                    </div>
+                </div>
+
+                <h2 class="report-section-heading">Pharmacy Performance</h2>
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-6">
+                        <div class="content-card py-3 mb-0">
+                            Dispensing records: <strong id="dispensingRecordCount">0</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="content-card py-3 mb-0">
+                            Actual quantity dispensed: <strong id="dispensingQuantityTotal">0</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-lg-4">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Prescriptions with Dispensing Records</h3>
+                            <div class="chart-container"><canvas id="prescriptionDispensingChart"></canvas></div>
+                        </section>
+                    </div>
+                    <div class="col-lg-8">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Actual Quantity Dispensed by Medicine</h3>
+                            <div class="chart-container"><canvas id="dispensedMedicinesChart"></canvas></div>
+                        </section>
+                    </div>
+                    <div class="col-12">
+                        <section class="content-card chart-card mb-0">
+                            <h3>Dispensing Activity by Date</h3>
+                            <div class="chart-container"><canvas id="dispensingTrendChart"></canvas></div>
+                        </section>
+                        <p class="small text-muted mt-2 mb-0" id="dispensingCoverageNote"></p>
+                    </div>
+                </div>
+
+                <h2 class="report-section-heading">Performance Trends</h2>
+                <section class="content-card chart-card">
+                    <h3>Daily Facility Activity</h3>
+                    <p class="small text-muted">Patient visits, consultations, laboratory requests and dispensing records.</p>
+                    <div class="chart-container"><canvas id="facilityTrendChart"></canvas></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script src="../js/api.js?v=audit-logs-1"></script>
+    <script src="../js/report-print.js?v=official-report-branding-2"></script>
+    <script src="../js/performance-reports.js?v=official-report-branding-1"></script>
+</body>
+
+</html>
