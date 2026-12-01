@@ -7,6 +7,7 @@ const generateButton = document.getElementById("generateReportButton");
 const reportMessage = document.getElementById("reportMessage");
 
 const charts = new Map();
+let reportRequestId = 0;
 
 
 // =====================================================
@@ -1271,6 +1272,7 @@ function renderReport(report) {
 // =====================================================
 
 async function loadPerformanceReport() {
+    const currentRequestId = ++reportRequestId;
 
     if (
         !startDateInput.value ||
@@ -1327,6 +1329,8 @@ async function loadPerformanceReport() {
             );
         }
 
+
+        if (currentRequestId !== reportRequestId) return;
 
         renderReport(response.data);
 
@@ -1427,9 +1431,12 @@ async function loadPerformanceReport() {
 
     } finally {
 
-        generateButton.disabled = false;
+        if (currentRequestId === reportRequestId) {
 
-        generateButton.textContent = "Generate Report";
+            generateButton.disabled = false;
+
+            generateButton.textContent = "Generate Report";
+        }
     }
 }
 
