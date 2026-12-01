@@ -183,7 +183,7 @@
                 <section class="content-card report-filters" aria-labelledby="reportFiltersHeading">
                     <h2 class="h5 mb-3" id="reportFiltersHeading">Report Period</h2>
                     <form id="reportFilterForm" class="row g-3 align-items-end">
-                        <div class="col-sm-6 col-lg-3">
+                        <div class="col-sm-6 col-lg">
                             <label class="form-label" for="reportPeriod">Reporting period</label>
                             <select class="form-select" id="reportPeriod">
                                 <option value="daily">Daily</option>
@@ -192,22 +192,28 @@
                                 <option value="custom">Custom</option>
                             </select>
                         </div>
-                        <div class="col-sm-6 col-lg-3">
+                        <div class="col-sm-6 col-lg d-none" id="reportMonthContainer">
+                            <label class="form-label" for="reportMonth">Report month</label>
+                            <input class="form-control" type="month" id="reportMonth">
+                        </div>
+                        <div class="col-sm-6 col-lg">
                             <label class="form-label" for="reportStartDate">Start date</label>
                             <input class="form-control" type="date" id="reportStartDate" required>
                         </div>
-                        <div class="col-sm-6 col-lg-3">
+                        <div class="col-sm-6 col-lg">
                             <label class="form-label" for="reportEndDate">End date</label>
                             <input class="form-control" type="date" id="reportEndDate" required>
                         </div>
-                        <div class="col-sm-6 col-lg-3">
+                        <div class="col-sm-6 col-lg">
                             <button class="btn btn-primary w-100" id="generateReportButton" type="submit">
                                 Generate Report
                             </button>
                         </div>
                     </form>
                     <p class="small text-muted mb-0 mt-3">
-                        Print or choose “Save as PDF” in the print dialog to export this report.
+                        Weekly covers the last 7 days, including today. Select a month to view its report;
+                        past months include the full month, while the current month runs through today.
+                        Choose Custom to enter any date range. Print or choose “Save as PDF” in the print dialog to export this report.
                     </p>
                 </section>
 

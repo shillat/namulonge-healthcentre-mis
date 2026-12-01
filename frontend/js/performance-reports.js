@@ -1,5 +1,7 @@
 const reportFilterForm = document.getElementById("reportFilterForm");
 const periodSelect = document.getElementById("reportPeriod");
+const monthInput = document.getElementById("reportMonth");
+const monthInputContainer = document.getElementById("reportMonthContainer");
 const startDateInput = document.getElementById("reportStartDate");
 const endDateInput = document.getElementById("reportEndDate");
 const doctorFilter = document.getElementById("doctorFilter");
@@ -65,10 +67,26 @@ function getLocalDate(date) {
 }
 
 
+function getLocalMonth(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+
 function updateDateRange() {
     const now = new Date();
     const today = getLocalDate(now);
+    const currentMonth = getLocalMonth(now);
     const period = periodSelect.value;
+
+    monthInput.max = currentMonth;
+
+    if (!monthInput.value || monthInput.value > currentMonth) {
+        monthInput.value = currentMonth;
+    }
+
+    monthInputContainer.classList.toggle("d-none", period !== "monthly");
+    startDateInput.readOnly = period === "monthly";
+    endDateInput.readOnly = period === "monthly";
 
     if (period === "daily") {
 
@@ -83,20 +101,22 @@ function updateDateRange() {
             now.getDate()
         );
 
-        const dayOffset = (start.getDay() + 6) % 7;
-
-        start.setDate(start.getDate() - dayOffset);
+        start.setDate(start.getDate() - 6);
 
         startDateInput.value = getLocalDate(start);
         endDateInput.value = today;
 
     } else if (period === "monthly") {
 
-        startDateInput.value = getLocalDate(
-            new Date(now.getFullYear(), now.getMonth(), 1)
-        );
+        const [year, month] = monthInput.value.split("-").map(Number);
+        const selectedMonthStart = new Date(year, month - 1, 1);
+        const selectedMonthIsCurrent = monthInput.value === currentMonth;
+        const selectedMonthEnd = selectedMonthIsCurrent
+            ? now
+            : new Date(year, month, 0);
 
-        endDateInput.value = today;
+        startDateInput.value = getLocalDate(selectedMonthStart);
+        endDateInput.value = getLocalDate(selectedMonthEnd);
     }
 }
 
@@ -1453,6 +1473,11 @@ periodSelect.addEventListener("change", () => {
 
         loadPerformanceReport();
     }
+});
+
+monthInput.addEventListener("change", () => {
+    updateDateRange();
+    loadPerformanceReport();
 });
 
 
