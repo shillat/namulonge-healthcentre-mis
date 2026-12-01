@@ -188,26 +188,6 @@ body {
     box-shadow: 0 0 0 3px rgba(40, 120, 185, 0.12);
 }
 
-.password-wrapper {
-    position: relative;
-}
-
-.password-wrapper input {
-    padding-right: 65px;
-}
-
-.password-toggle {
-    position: absolute;
-    right: 13px;
-    top: 50%;
-    transform: translateY(-50%);
-    border: none;
-    background: transparent;
-    color: #2878b9;
-    font-size: 12px;
-    font-weight: 600;
-}
-
 .login-btn {
     height: 50px;
     background: #1769aa;
