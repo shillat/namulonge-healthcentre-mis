@@ -6,6 +6,13 @@ The Namulonge Health Centre III Management Information System (MIS) is a web-bas
 
 The system provides a centralised platform for managing patient registration, consultations, laboratory requests and results, medicines, prescriptions, dispensing and administrative reports. It aims to improve record management, information retrieval, accuracy and the efficiency of healthcare service delivery.
 
+1.1 **Scope Consideration: Appointment Management**
+### Exclusion of Appointment Management
+
+The system does not include an online appointment booking module. This decision was based on the assessment of the existing healthcare service processes and the priorities identified for the facility. The project primarily addresses the management of patient registration, consultation records, laboratory investigations, prescriptions, medicine dispensing and administrative reporting.
+
+Additionally, the proposed online appointment functionality was not prioritised because the project focuses on improving the facility's existing patient record management processes rather than introducing an online booking process for community members. Appointment management may be considered as a possible enhancement in future versions of the system, depending on the facility's operational requirements and user needs.
+
 ## 2. Live System Access
 
 The system is deployed online and can be accessed through the following links:
@@ -23,6 +30,14 @@ The system is deployed online and can be accessed through the following links:
 4. Available functions depend on the user's assigned role.
 
 **Note:** The backend API link is provided for technical verification. Users should access the actual management system through the frontend link.
+
+### 2.1 Hosting Limitations and Initial Loading Time
+
+The backend API of the system is hosted on Render using its free hosting plan. One limitation of this plan is that the service automatically spins down after 15 minutes of inactivity. When a user makes a new request after this period, the service needs to restart, which may take approximately one minute before it becomes available.
+
+Consequently, users may experience a delay when accessing the system for the first time after a period of inactivity. This delay is associated with the hosting plan rather than necessarily indicating a problem with the application. Once the backend service has restarted, subsequent requests should respond normally, subject to network and server conditions.
+
+**Note:** The system is currently hosted using a free-tier service for demonstration and academic project evaluation. Continuous availability and faster response times would require upgrading to a suitable paid hosting plan.
 
 ## 3. Network Access Issues and Troubleshooting
 
